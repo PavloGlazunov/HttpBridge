@@ -1,9 +1,9 @@
 {
-  "openApiPath": "openapi/petstore.json",
-  "namespace": "HttpBridge.Refitter.Petstore",
-  "naming": { "useOpenApiTitle": false, "interfaceName": "PetstoreApi" },
+  "openApiPath": "openapi/products.json",
+  "namespace": "HttpBridge.Refitter.Products",
+  "naming": { "useOpenApiTitle": false, "interfaceName": "ProductsApi" },
   "outputFolder": "Generated",
-  "outputFilename": "PetstoreApi.g.cs",
+  "outputFilename": "ProductsApi.g.cs",
   "generateContracts": true,
   "useCancellationTokens": true,
   "returnIApiResponse": false

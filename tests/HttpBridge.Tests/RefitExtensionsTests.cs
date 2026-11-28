@@ -6,10 +6,10 @@ using HttpBridge.Refit;
 
 namespace HttpBridge.Tests;
 
-public interface IGoogleRefitClient : IHealthCheckableRefitClient
+public interface IProductsRefitClient : IHealthCheckableRefitClient
 {
-    [Get("/search")]
-    Task<string> SearchAsync();
+    [Get("/products/{id}")]
+    Task<string> GetProductAsync(Guid id);
 }
 
 public class RefitExtensionsTests
@@ -19,13 +19,13 @@ public class RefitExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddRefitClient<IGoogleRefitClient, GoogleConfigurationOptions>(TestSupport.Config())
+        services.AddRefitClient<IProductsRefitClient, ProductsConfigurationOptions>(TestSupport.Config())
             .WithPolicy()
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
         using ServiceProvider sp = services.BuildServiceProvider();
 
-        Assert.NotNull(sp.GetRequiredService<IGoogleRefitClient>());
+        Assert.NotNull(sp.GetRequiredService<IProductsRefitClient>());
         await TestSupport.VerifyHealthAsync(sp, handler);
     }
 
@@ -34,7 +34,7 @@ public class RefitExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddRefitClientWithAuthorization<IGoogleRefitClient, GoogleConfigurationOptions, AddAuthHeaderHandler>(
+        services.AddRefitClientWithAuthorization<IProductsRefitClient, ProductsConfigurationOptions, AddAuthHeaderHandler>(
                 TestSupport.Config())
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
@@ -48,12 +48,12 @@ public class RefitExtensionsTests
     {
         ServiceCollection services = new();
         var cfg = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string> { ["Google:BaseUrl"] = "https://google.test/" })
+            .AddInMemoryCollection(new Dictionary<string, string> { ["Products:BaseUrl"] = "https://products.test/" })
             .Build();
 
-        var builder = services.AddRefitClient<IGoogleRefitClient, GoogleConfigurationOptions>(
-            cfg, headers: new Dictionary<string, string> { ["function-key"] = "from-code" });
+        var builder = services.AddRefitClient<IProductsRefitClient, ProductsConfigurationOptions>(
+            cfg, headers: new Dictionary<string, string> { ["api-key"] = "from-code" });
 
-        Assert.Equal("from-code", builder.Options.Headers["function-key"]);
+        Assert.Equal("from-code", builder.Options.Headers["api-key"]);
     }
 }

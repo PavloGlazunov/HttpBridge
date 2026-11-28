@@ -1,6 +1,6 @@
 using HttpBridge.Core;
 using Microsoft.Extensions.DependencyInjection;
-using HttpBridge.SwaggerCodeGen.Petstore;
+using HttpBridge.SwaggerCodeGen.Products;
 
 namespace HttpBridge.Tests;
 
@@ -11,15 +11,17 @@ public class SwaggerCodeGenExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddPetstoreClient(TestSupport.Config("Petstore"))
+        services.AddProductsClient(TestSupport.Config())
             .WithPolicy()
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
         using ServiceProvider sp = services.BuildServiceProvider();
 
-        Pet pet = await sp.GetRequiredService<IPetstoreClient>().GetPetByIdAsync(1);
-        Assert.Equal("rex", pet.Name);
-        Assert.Equal("/api/v1/pet/1", handler.Requests.Single().RequestUri!.AbsolutePath);
+        Guid id = Guid.NewGuid();
+        Product product = await sp.GetRequiredService<IProductsClient>().GetProductByIdAsync(id);
+        Assert.Equal("Keyboard", product.Name);
+        Assert.Equal(ProductStatus.Published, product.Status);
+        Assert.Equal($"/api/v1/products/{id}", handler.Requests.Single().RequestUri!.AbsolutePath);
 
         handler.Requests.Clear();
         await TestSupport.VerifyHealthAsync(sp, handler);

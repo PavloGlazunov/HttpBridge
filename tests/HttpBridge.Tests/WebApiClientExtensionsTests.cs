@@ -5,10 +5,10 @@ using HttpBridge.WebApiClient;
 
 namespace HttpBridge.Tests;
 
-public interface IGoogleWebApiClient : IHealthCheckableWebApiClient
+public interface IProductsWebApiClient : IHealthCheckableWebApiClient
 {
-    [HttpGet("search")]
-    Task<string> SearchAsync();
+    [HttpGet("products/{id}")]
+    Task<string> GetProductAsync(Guid id);
 }
 
 public class WebApiExtensionsTests
@@ -18,13 +18,13 @@ public class WebApiExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddWebApiClient<IGoogleWebApiClient, GoogleConfigurationOptions>(TestSupport.Config())
+        services.AddWebApiClient<IProductsWebApiClient, ProductsConfigurationOptions>(TestSupport.Config())
             .WithPolicy()
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
         using ServiceProvider sp = services.BuildServiceProvider();
 
-        Assert.NotNull(sp.GetRequiredService<IGoogleWebApiClient>());
+        Assert.NotNull(sp.GetRequiredService<IProductsWebApiClient>());
         await TestSupport.VerifyHealthAsync(sp, handler);
     }
 
@@ -33,7 +33,7 @@ public class WebApiExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddWebApiClientWithAuthorization<IGoogleWebApiClient, GoogleConfigurationOptions, AddAuthHeaderHandler>(
+        services.AddWebApiClientWithAuthorization<IProductsWebApiClient, ProductsConfigurationOptions, AddAuthHeaderHandler>(
                 TestSupport.Config())
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 

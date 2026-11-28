@@ -4,19 +4,19 @@
 (.NET tool, no Java needed), wired up with configuration binding, resilience policies, authorization handler and health
 endpoints. Targets .NET 10.
 
-The package ships a working example generated from the Swagger Petstore (`openapi/petstore.json`):
+The package ships a working example generated from the sample Products API (`openapi/products.json`):
 
 ```csharp
-services.AddPetstoreClient(configuration)   // section "Petstore"
+services.AddProductsClient(configuration)   // section "Products"
     .WithPolicy();
 
-Pet pet = await serviceProvider.GetRequiredService<IPetstoreClient>().GetPetByIdAsync(1);
+Product product = await serviceProvider.GetRequiredService<IProductsClient>().GetProductByIdAsync(id);
 ```
 ```json
-{ "Petstore": { "BaseUrl": "https://petstore3.swagger.io/api/v3/", "MaxRetry": 3 } }
+{ "Products": { "BaseUrl": "https://api.example.com/v1/", "MaxRetry": 3 } }
 ```
 
-`PetstoreClient` is a partial class: the generated half is `Generated/PetstoreClient.g.cs`; `PetstoreClient.cs` plugs in
+`ProductsClient` is a partial class: the generated half is `Generated/ProductsClient.g.cs`; `ProductsClient.cs` plugs in
 System.Text.Json defaults (camelCase, enums as strings) and `IHealthCheckableApiClient`.
 
 ## Use it for your own API
@@ -31,4 +31,4 @@ System.Text.Json defaults (camelCase, enums as strings) and `IHealthCheckableApi
    services.AddSwaggerClient<IMyClient, MyClient, MyConfigurationOptions>(configuration).WithPolicy();
    services.AddSwaggerClientWithAuthorization<IMyClient, MyClient, MyConfigurationOptions, MyAuthHandler>(configuration);
    ```
-   Add a partial class implementing `IHealthCheckableApiClient` (see `PetstoreClient.cs`) to get health endpoints.
+   Add a partial class implementing `IHealthCheckableApiClient` (see `ProductsClient.cs`) to get health endpoints.

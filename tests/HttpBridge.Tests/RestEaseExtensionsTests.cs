@@ -5,10 +5,10 @@ using HttpBridge.RestEase;
 
 namespace HttpBridge.Tests;
 
-public interface IGoogleRestEaseClient : IHealthCheckableRestEaseClient
+public interface IProductsRestEaseClient : IHealthCheckableRestEaseClient
 {
-    [Get("search")]
-    Task<string> SearchAsync();
+    [Get("products/{id}")]
+    Task<string> GetProductAsync([Path] Guid id);
 }
 
 public class RestEaseExtensionsTests
@@ -18,13 +18,13 @@ public class RestEaseExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddRestEaseClient<IGoogleRestEaseClient, GoogleConfigurationOptions>(TestSupport.Config())
+        services.AddRestEaseClient<IProductsRestEaseClient, ProductsConfigurationOptions>(TestSupport.Config())
             .WithPolicy()
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
         using ServiceProvider sp = services.BuildServiceProvider();
 
-        Assert.NotNull(sp.GetRequiredService<IGoogleRestEaseClient>());
+        Assert.NotNull(sp.GetRequiredService<IProductsRestEaseClient>());
         await TestSupport.VerifyHealthAsync(sp, handler);
     }
 
@@ -33,7 +33,7 @@ public class RestEaseExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddRestEaseClientWithAuthorization<IGoogleRestEaseClient, GoogleConfigurationOptions, AddAuthHeaderHandler>(
+        services.AddRestEaseClientWithAuthorization<IProductsRestEaseClient, ProductsConfigurationOptions, AddAuthHeaderHandler>(
                 TestSupport.Config())
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 

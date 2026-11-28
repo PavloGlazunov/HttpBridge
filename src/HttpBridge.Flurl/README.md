@@ -8,22 +8,22 @@ handler and health endpoints. The `FlurlClient` wraps the `HttpClient` created b
 ## Usage
 
 ```csharp
-public class GoogleClient(HttpClient httpClient) : FlurlClientBase(httpClient)
+public class ProductsClient(HttpClient httpClient) : FlurlClientBase(httpClient)
 {
-    public Task<string> SearchAsync(string q) =>
-        Client.Request("search").SetQueryParam("q", q).GetStringAsync();
+    public Task<Product> GetProductAsync(Guid id) =>
+        Client.Request("products", id).GetJsonAsync<Product>();
 }
 
-public class GoogleConfigurationOptions : BaseServiceConfigurationOptions;   // section "Google"
+public class ProductsConfigurationOptions : BaseServiceConfigurationOptions;   // section "Products"
 ```
 ```json
-{ "Google": { "BaseUrl": "https://google.com/", "Headers": { "Auth": "token" }, "MaxRetry": 5 } }
+{ "Products": { "BaseUrl": "https://api.example.com/v1/", "Headers": { "api-key": "secret" }, "MaxRetry": 5 } }
 ```
 ```csharp
-services.AddFlurlClient<GoogleClient, GoogleConfigurationOptions>(configuration)
+services.AddFlurlClient<ProductsClient, ProductsConfigurationOptions>(configuration)
     .WithPolicy();
 
-services.AddFlurlClientWithAuthorization<GoogleClient, GoogleConfigurationOptions, MyAuthHandler>(configuration, "googleApi")
+services.AddFlurlClientWithAuthorization<ProductsClient, ProductsConfigurationOptions, MyAuthHandler>(configuration, "productsApi")
     .WithPolicy();
 ```
 

@@ -3,19 +3,19 @@
 Refit client generated from an OpenAPI document with [Refitter](https://github.com/christianhelle/refitter), wired up with
 `HttpBridge.Refit`: configuration binding, resilience policies, authorization handler, health endpoints. Targets .NET 10.
 
-The package ships a working example generated from the Swagger Petstore (`openapi/petstore.json`):
+The package ships a working example generated from the sample Products API (`openapi/products.json`):
 
 ```csharp
-services.AddPetstoreClient(configuration)   // section "Petstore"
+services.AddProductsClient(configuration)   // section "Products"
     .WithPolicy();
 
-Pet pet = await serviceProvider.GetRequiredService<IPetstoreApi>().GetPetById(1);
+Product product = await serviceProvider.GetRequiredService<IProductsApi>().GetProductById(id);
 ```
 ```json
-{ "Petstore": { "BaseUrl": "https://petstore3.swagger.io/api/v3/", "MaxRetry": 3 } }
+{ "Products": { "BaseUrl": "https://api.example.com/v1/", "MaxRetry": 3 } }
 ```
 
-`IPetstoreApi` is a partial interface: the generated half is `Generated/PetstoreApi.g.cs`, the other half (`PetstoreApi.cs`)
+`IProductsApi` is a partial interface: the generated half is `Generated/ProductsApi.g.cs`, the other half (`ProductsApi.cs`)
 adds `IHealthCheckableRefitClient` and the options class.
 
 ## Use it for your own API

@@ -16,7 +16,7 @@ public class ResiliencePoliciesTests
 
     private static Func<CancellationToken, Task<HttpStatusCode>> Status(HttpStatusCode code) => _ => Task.FromResult(code);
 
-    private static HttpClient Create(SequenceHandler handler, GoogleConfigurationOptions options, out ServiceProvider sp)
+    private static HttpClient Create(SequenceHandler handler, ProductsConfigurationOptions options, out ServiceProvider sp)
     {
         ServiceCollection services = new();
         IHttpClientBuilder builder = services.AddHttpClient("c").ConfigureDefaults(options);
@@ -27,8 +27,8 @@ public class ResiliencePoliciesTests
         return sp.GetRequiredService<IHttpClientFactory>().CreateClient("c");
     }
 
-    private static GoogleConfigurationOptions Options(int maxRetry = 2, int timeout = 5) =>
-        new() { BaseUrl = "https://google.test/", MaxRetry = maxRetry, RetryDelay = 0, Timeout = timeout };
+    private static ProductsConfigurationOptions Options(int maxRetry = 2, int timeout = 5) =>
+        new() { BaseUrl = "https://products.test/", MaxRetry = maxRetry, RetryDelay = 0, Timeout = timeout };
 
     [Theory]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
@@ -83,7 +83,7 @@ public class ResiliencePoliciesTests
     public void Invalid_options_are_rejected(int maxRetry, int timeout)
     {
         ServiceCollection services = new();
-        GoogleConfigurationOptions options = Options(maxRetry, timeout);
+        ProductsConfigurationOptions options = Options(maxRetry, timeout);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => services.AddHttpClient("c").WithPolicy(options));
     }

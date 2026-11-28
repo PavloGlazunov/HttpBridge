@@ -6,27 +6,27 @@ namespace HttpBridge.Tests;
 
 public class FilterQueryBuilderTests
 {
-    private class Client
+    private class Category
     {
-        public string FirstName { get; set; }
+        public string Name { get; set; }
     }
 
-    private enum Status { Open, Paid }
+    private enum Status { Draft, Published }
 
-    private class Invoice
+    private class Product
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
-        public int Age { get; set; }
-        public bool Active { get; set; }
+        public int Stock { get; set; }
+        public bool InStock { get; set; }
         public DateTime Created { get; set; }
-        public Client Client { get; set; }
+        public Category Category { get; set; }
         public decimal Price { get; set; }
         public DateTimeOffset Updated { get; set; }
         public Status Status { get; set; }
     }
 
-    private static string Build(Expression<Func<Invoice, bool>> filter) => FilterQueryBuilder.CreateFilter(filter);
+    private static string Build(Expression<Func<Product, bool>> filter) => FilterQueryBuilder.CreateFilter(filter);
 
     [Fact]
     public void Guid_equal_and_not_equal() {
@@ -43,8 +43,8 @@ public class FilterQueryBuilderTests
     [Fact]
     public void Null_bool_and_number() {
         Assert.Equal("name ne null", Build(x => x.Name != null));
-        Assert.Equal("active eq true", Build(x => x.Active == true));
-        Assert.Equal("age ge 5", Build(x => x.Age >= 5));
+        Assert.Equal("inStock eq true", Build(x => x.InStock == true));
+        Assert.Equal("stock ge 5", Build(x => x.Stock >= 5));
     }
 
     [Fact]
@@ -62,19 +62,19 @@ public class FilterQueryBuilderTests
 
     [Fact]
     public void Nested_property_is_slash_path() =>
-        Assert.Equal("client/firstName eq 'a'", Build(x => x.Client.FirstName == "a"));
+        Assert.Equal("category/name eq 'a'", Build(x => x.Category.Name == "a"));
 
     [Fact]
     public void Logical_operators_and_parentheses() {
-        Assert.Equal("name ne null and age gt 5", Build(x => x.Name != null && x.Age > 5));
-        Assert.Equal("active and (age gt 5 or age lt 1)", Build(x => x.Active && (x.Age > 5 || x.Age < 1)));
+        Assert.Equal("name ne null and stock gt 5", Build(x => x.Name != null && x.Stock > 5));
+        Assert.Equal("inStock and (stock gt 5 or stock lt 1)", Build(x => x.InStock && (x.Stock > 5 || x.Stock < 1)));
     }
 
     [Fact]
     public void Not_negates_member_and_binary()
     {
-        Assert.Equal("not active", Build(x => !x.Active));
-        Assert.Equal("not (age gt 5 or name eq null)", Build(x => !(x.Age > 5 || x.Name == null)));
+        Assert.Equal("not inStock", Build(x => !x.InStock));
+        Assert.Equal("not (stock gt 5 or name eq null)", Build(x => !(x.Stock > 5 || x.Name == null)));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class FilterQueryBuilderTests
     {
         string name = "x' or name ne '";
         Assert.Equal("name eq 'x'' or name ne '''", Build(x => x.Name == name));
-        Assert.Equal("name eq 'O''Brien'", Build(x => x.Name == "O'Brien"));
+        Assert.Equal("name eq 'Men''s Shirt'", Build(x => x.Name == "Men's Shirt"));
     }
 
     [Fact]
@@ -130,8 +130,8 @@ public class FilterQueryBuilderTests
     [Fact]
     public void Enum_is_quoted_name()
     {
-        Assert.Equal("status eq 'Paid'", Build(x => x.Status == Status.Paid));
-        Status paid = Status.Paid;
-        Assert.Equal("status ne 'Paid'", Build(x => x.Status != paid));
+        Assert.Equal("status eq 'Published'", Build(x => x.Status == Status.Published));
+        Status published = Status.Published;
+        Assert.Equal("status ne 'Published'", Build(x => x.Status != published));
     }
 }

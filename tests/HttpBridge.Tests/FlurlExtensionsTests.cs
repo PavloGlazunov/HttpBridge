@@ -4,7 +4,7 @@ using HttpBridge.Flurl;
 
 namespace HttpBridge.Tests;
 
-public class GoogleFlurlClient(HttpClient httpClient) : FlurlClientBase(httpClient);
+public class ProductsFlurlClient(HttpClient httpClient) : FlurlClientBase(httpClient);
 
 public class FlurlExtensionsTests
 {
@@ -13,13 +13,13 @@ public class FlurlExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddFlurlClient<GoogleFlurlClient, GoogleConfigurationOptions>(TestSupport.Config())
+        services.AddFlurlClient<ProductsFlurlClient, ProductsConfigurationOptions>(TestSupport.Config())
             .WithPolicy()
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
         using ServiceProvider sp = services.BuildServiceProvider();
 
-        Assert.NotNull(sp.GetRequiredService<GoogleFlurlClient>());
+        Assert.NotNull(sp.GetRequiredService<ProductsFlurlClient>());
         await TestSupport.VerifyHealthAsync(sp, handler);
     }
 
@@ -28,7 +28,7 @@ public class FlurlExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddFlurlClientWithAuthorization<GoogleFlurlClient, GoogleConfigurationOptions, AddAuthHeaderHandler>(
+        services.AddFlurlClientWithAuthorization<ProductsFlurlClient, ProductsConfigurationOptions, AddAuthHeaderHandler>(
                 TestSupport.Config())
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
