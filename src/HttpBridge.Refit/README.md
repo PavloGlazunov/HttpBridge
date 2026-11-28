@@ -10,28 +10,28 @@ Targets .NET 10, Refit 17.
 
 1. Define the client interface
    ```csharp
-   public interface IGoogleClient
+   public interface IProductsClient
    {
-       [Get("/search")]
-       Task<ApiResponse<string>> SearchAsync([Query] SearchParams searchParams);
+       [Get("/products/{id}")]
+       Task<ApiResponse<Product>> GetProductAsync(Guid id);
    }
    ```
-2. Create options. The section name is the class name without `ConfigurationOptions` (`Google`).
+2. Create options. The section name is the class name without `ConfigurationOptions` (`Products`).
    ```csharp
-   public class GoogleConfigurationOptions : BaseServiceConfigurationOptions;
+   public class ProductsConfigurationOptions : BaseServiceConfigurationOptions;
    ```
    ```json
-   { "Google": { "BaseUrl": "https://google.com/", "Headers": { "Auth": "token" }, "MaxRetry": 5 } }
+   { "Products": { "BaseUrl": "https://api.example.com/v1/", "Headers": { "api-key": "secret" }, "MaxRetry": 5 } }
    ```
 3. Register
    ```csharp
    // headers argument is used only when the configuration has none
-   services.AddRefitClient<IGoogleClient, GoogleConfigurationOptions>(configuration,
-           headers: new Dictionary<string, string> { ["function-key"] = "some-value" })
+   services.AddRefitClient<IProductsClient, ProductsConfigurationOptions>(configuration,
+           headers: new Dictionary<string, string> { ["X-Tenant"] = "acme" })
        .WithPolicy();   // retry + circuit breaker + timeouts from the options
 
    // authorization handler (DelegatingHandler) and named HttpClient
-   services.AddRefitClientWithAuthorization<IGoogleClient, GoogleConfigurationOptions, MyAuthHandler>(configuration, "googleApi")
+   services.AddRefitClientWithAuthorization<IProductsClient, ProductsConfigurationOptions, MyAuthHandler>(configuration, "productsApi")
        .WithPolicy();
    ```
 
@@ -61,4 +61,4 @@ public class HealthController(IEnumerable<IHealthCheckableApiClient> clients)
 
 ## OData filter
 
-See `HttpBridge.Core`: `FilterQueryBuilder.CreateFilter<Invoice>(x => x.Name.Contains("test"))`.
+See `HttpBridge.Core`: `FilterQueryBuilder.CreateFilter<Product>(x => x.Name.Contains("test"))`.

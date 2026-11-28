@@ -6,10 +6,10 @@ using HttpBridge.Core.Utils;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace HttpBridge.SwaggerCodeGen.Petstore;
+namespace HttpBridge.SwaggerCodeGen.Products;
 
 /// <summary>Adds System.Text.Json defaults and <c>health</c> endpoints to the generated client.</summary>
-public partial class PetstoreClient : IHealthCheckableApiClient
+public partial class ProductsClient : IHealthCheckableApiClient
 {
     static partial void UpdateJsonSerializerSettings(JsonSerializerOptions settings) =>
         JsonSerializationSettingsBuilder.SetDefaultJsonOptions(settings);
@@ -22,14 +22,14 @@ public partial class PetstoreClient : IHealthCheckableApiClient
         ResponseHelper.ReadHealthAsync(_httpClient.GetAsync(string.IsNullOrEmpty(prefix) ? path : $"{prefix}/{path}"));
 }
 
-/// <summary>Bound from section "Petstore".</summary>
-public class PetstoreConfigurationOptions : BaseServiceConfigurationOptions;
+/// <summary>Bound from section "Products".</summary>
+public class ProductsConfigurationOptions : BaseServiceConfigurationOptions;
 
-public static class PetstoreServiceCollectionExtensions
+public static class ProductsServiceCollectionExtensions
 {
-    /// <summary>Registers the generated client from the "Petstore" configuration section.</summary>
-    public static ClientBuilder<IPetstoreClient, PetstoreConfigurationOptions> AddPetstoreClient(
+    /// <summary>Registers the generated client from the "Products" configuration section.</summary>
+    public static ClientBuilder<IProductsClient, ProductsConfigurationOptions> AddProductsClient(
         this IServiceCollection services,
         IConfiguration configuration) =>
-        services.AddSwaggerClient<IPetstoreClient, PetstoreClient, PetstoreConfigurationOptions>(configuration);
+        services.AddSwaggerClient<IProductsClient, ProductsClient, ProductsConfigurationOptions>(configuration);
 }

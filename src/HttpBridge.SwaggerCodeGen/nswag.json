@@ -2,16 +2,16 @@
   "runtime": "Net100",
   "documentGenerator": {
     "fromDocument": {
-      "url": "openapi/petstore.json",
+      "url": "openapi/products.json",
       "output": null
     }
   },
   "codeGenerators": {
     "openApiToCSharpClient": {
       "clientBaseClass": null,
-      "className": "PetstoreClient",
+      "className": "ProductsClient",
       "operationGenerationMode": "SingleClientFromOperationId",
-      "namespace": "HttpBridge.SwaggerCodeGen.Petstore",
+      "namespace": "HttpBridge.SwaggerCodeGen.Products",
       "generateClientClasses": true,
       "generateClientInterfaces": true,
       "injectHttpClient": true,
@@ -21,7 +21,7 @@
       "generateSyncMethods": false,
       "generateOptionalParameters": true,
       "generateExceptionClasses": true,
-      "exceptionClass": "PetstoreException",
+      "exceptionClass": "ProductsException",
       "jsonLibrary": "SystemTextJson",
       "classStyle": "Poco",
       "clientClassAccessModifier": "public",
@@ -29,7 +29,7 @@
       "dateType": "System.DateTimeOffset",
       "arrayType": "System.Collections.Generic.ICollection",
       "dictionaryType": "System.Collections.Generic.IDictionary",
-      "output": "Generated/PetstoreClient.g.cs"
+      "output": "Generated/ProductsClient.g.cs"
     }
   }
 }

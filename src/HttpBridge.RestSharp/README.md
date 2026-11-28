@@ -8,22 +8,22 @@ handler and health endpoints. The `RestClient` wraps the `HttpClient` created by
 ## Usage
 
 ```csharp
-public class GoogleClient(HttpClient httpClient) : RestSharpClientBase(httpClient)
+public class ProductsClient(HttpClient httpClient) : RestSharpClientBase(httpClient)
 {
-    public Task<string> SearchAsync(string q) =>
-        Client.GetAsync<string>(new RestRequest("search").AddQueryParameter("q", q));
+    public Task<Product> GetProductAsync(Guid id) =>
+        Client.GetAsync<Product>(new RestRequest("products/{id}").AddUrlSegment("id", id));
 }
 
-public class GoogleConfigurationOptions : BaseServiceConfigurationOptions;   // section "Google"
+public class ProductsConfigurationOptions : BaseServiceConfigurationOptions;   // section "Products"
 ```
 ```json
-{ "Google": { "BaseUrl": "https://google.com/", "Headers": { "Auth": "token" }, "MaxRetry": 5 } }
+{ "Products": { "BaseUrl": "https://api.example.com/v1/", "Headers": { "api-key": "secret" }, "MaxRetry": 5 } }
 ```
 ```csharp
-services.AddRestSharpClient<GoogleClient, GoogleConfigurationOptions>(configuration)
+services.AddRestSharpClient<ProductsClient, ProductsConfigurationOptions>(configuration)
     .WithPolicy();
 
-services.AddRestSharpClientWithAuthorization<GoogleClient, GoogleConfigurationOptions, MyAuthHandler>(configuration, "googleApi")
+services.AddRestSharpClientWithAuthorization<ProductsClient, ProductsConfigurationOptions, MyAuthHandler>(configuration, "productsApi")
     .WithPolicy();
 ```
 

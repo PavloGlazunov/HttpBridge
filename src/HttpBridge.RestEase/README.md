@@ -7,22 +7,22 @@ optional authorization handler and health endpoints. Targets .NET 10.
 ## Usage
 
 ```csharp
-public interface IGoogleClient : IHealthCheckableRestEaseClient
+public interface IProductsClient : IHealthCheckableRestEaseClient
 {
-    [Get("search")]
-    Task<string> SearchAsync([Query] string q);
+    [Get("products/{id}")]
+    Task<Product> GetProductAsync([Path] Guid id);
 }
 
-public class GoogleConfigurationOptions : BaseServiceConfigurationOptions;   // section "Google"
+public class ProductsConfigurationOptions : BaseServiceConfigurationOptions;   // section "Products"
 ```
 ```json
-{ "Google": { "BaseUrl": "https://google.com/", "Headers": { "Auth": "token" }, "MaxRetry": 5 } }
+{ "Products": { "BaseUrl": "https://api.example.com/v1/", "Headers": { "api-key": "secret" }, "MaxRetry": 5 } }
 ```
 ```csharp
-services.AddRestEaseClient<IGoogleClient, GoogleConfigurationOptions>(configuration)
+services.AddRestEaseClient<IProductsClient, ProductsConfigurationOptions>(configuration)
     .WithPolicy();
 
-services.AddRestEaseClientWithAuthorization<IGoogleClient, GoogleConfigurationOptions, MyAuthHandler>(configuration, "googleApi")
+services.AddRestEaseClientWithAuthorization<IProductsClient, ProductsConfigurationOptions, MyAuthHandler>(configuration, "productsApi")
     .WithPolicy();
 ```
 

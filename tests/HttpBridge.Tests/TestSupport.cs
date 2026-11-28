@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace HttpBridge.Tests;
 
-/// <summary>Bound from section "Google".</summary>
-public class GoogleConfigurationOptions : BaseServiceConfigurationOptions;
+/// <summary>Bound from section "Products".</summary>
+public class ProductsConfigurationOptions : BaseServiceConfigurationOptions;
 
 /// <summary>Records requests, answers /health with Healthy and /health/deep with Unhealthy.</summary>
 public sealed class StubHandler : HttpMessageHandler
@@ -22,8 +22,8 @@ public sealed class StubHandler : HttpMessageHandler
             return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable) { Content = new StringContent("Unhealthy") });
         }
 
-        string json = path.Contains("/pet/")
-            ? """{"id":1,"name":"rex","status":"available"}"""
+        string json = path.Contains("/products/")
+            ? """{"id":"11111111-1111-1111-1111-111111111111","name":"Keyboard","status":"published"}"""
             : path.EndsWith("/deep")
             ? """{"status":"Unhealthy","errors":["db"]}"""
             : """{"status":"Healthy"}""";
@@ -42,11 +42,11 @@ public sealed class AddAuthHeaderHandler : DelegatingHandler
 
 public static class TestSupport
 {
-    public static IConfiguration Config(string section = "Google") => new ConfigurationBuilder()
+    public static IConfiguration Config(string section = "Products") => new ConfigurationBuilder()
         .AddInMemoryCollection(new Dictionary<string, string>
         {
-            [$"{section}:BaseUrl"] = "https://google.test/api/v1",
-            [$"{section}:Headers:function-key"] = "abc",
+            [$"{section}:BaseUrl"] = "https://products.test/api/v1",
+            [$"{section}:Headers:api-key"] = "abc",
             [$"{section}:MaxRetry"] = "1",
         })
         .Build();
@@ -71,8 +71,8 @@ public static class TestSupport
             handler.Requests.Select(r => r.RequestUri!.AbsolutePath).Distinct()); // 503 may be retried by .WithPolicy()
         Assert.All(handler.Requests, r =>
         {
-            Assert.Equal("google.test", r.RequestUri!.Host);
-            Assert.Equal("abc", Assert.Single(r.Headers.GetValues("function-key")));
+            Assert.Equal("products.test", r.RequestUri!.Host);
+            Assert.Equal("abc", Assert.Single(r.Headers.GetValues("api-key")));
             Assert.Equal(expectAuth, r.Headers.Contains("Authorization"));
         });
     }

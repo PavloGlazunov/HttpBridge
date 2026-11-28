@@ -4,7 +4,7 @@ using HttpBridge.RestSharp;
 
 namespace HttpBridge.Tests;
 
-public class GoogleRestSharpClient(HttpClient httpClient) : RestSharpClientBase(httpClient);
+public class ProductsRestSharpClient(HttpClient httpClient) : RestSharpClientBase(httpClient);
 
 public class RestSharpExtensionsTests
 {
@@ -13,13 +13,13 @@ public class RestSharpExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddRestSharpClient<GoogleRestSharpClient, GoogleConfigurationOptions>(TestSupport.Config())
+        services.AddRestSharpClient<ProductsRestSharpClient, ProductsConfigurationOptions>(TestSupport.Config())
             .WithPolicy()
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 
         using ServiceProvider sp = services.BuildServiceProvider();
 
-        Assert.NotNull(sp.GetRequiredService<GoogleRestSharpClient>());
+        Assert.NotNull(sp.GetRequiredService<ProductsRestSharpClient>());
         await TestSupport.VerifyHealthAsync(sp, handler);
     }
 
@@ -28,7 +28,7 @@ public class RestSharpExtensionsTests
     {
         StubHandler handler = new();
         ServiceCollection services = new();
-        services.AddRestSharpClientWithAuthorization<GoogleRestSharpClient, GoogleConfigurationOptions, AddAuthHeaderHandler>(
+        services.AddRestSharpClientWithAuthorization<ProductsRestSharpClient, ProductsConfigurationOptions, AddAuthHeaderHandler>(
                 TestSupport.Config())
             .HttpClientBuilder.ConfigurePrimaryHttpMessageHandler(() => handler);
 

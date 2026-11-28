@@ -14,23 +14,23 @@ Reference it directly only if you write your own library adapter.
 ## OData filter
 
 ```csharp
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Id == Guid.Empty);
+FilterQueryBuilder.CreateFilter<Product>(x => x.Id == Guid.Empty);
 // id eq '00000000-0000-0000-0000-000000000000'
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Created > date);       // date is a captured DateTime
+FilterQueryBuilder.CreateFilter<Product>(x => x.Created > date);       // date is a captured DateTime
 // created gt 1999-12-31T23:59:59.0000000Z
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Name.Contains("test"));
+FilterQueryBuilder.CreateFilter<Product>(x => x.Name.Contains("test"));
 // contains(name,'test')
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Name.StartsWith("test"));
+FilterQueryBuilder.CreateFilter<Product>(x => x.Name.StartsWith("test"));
 // startswith(name,'test')
-FilterQueryBuilder.CreateFilter<Invoice>(x => names.Contains(x.Name)); // names is string[], List<string>, HashSet<string>
+FilterQueryBuilder.CreateFilter<Product>(x => names.Contains(x.Name)); // names is string[], List<string>, HashSet<string>
 // name in ('first','last')
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Client.FirstName == "a");
-// client/firstName eq 'a'
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Active && (x.Age > 5 || x.Age < 1));
-// active and (age gt 5 or age lt 1)
-FilterQueryBuilder.CreateFilter<Invoice>(x => !x.Active);                     // not active
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Name == "O'Brien");            // name eq 'O''Brien'
-FilterQueryBuilder.CreateFilter<Invoice>(x => x.Status == Status.Paid);       // status eq 'Paid'
+FilterQueryBuilder.CreateFilter<Product>(x => x.Category.Name == "a");
+// category/name eq 'a'
+FilterQueryBuilder.CreateFilter<Product>(x => x.InStock && (x.Stock > 5 || x.Stock < 1));
+// inStock and (stock gt 5 or stock lt 1)
+FilterQueryBuilder.CreateFilter<Product>(x => !x.InStock);                     // not inStock
+FilterQueryBuilder.CreateFilter<Product>(x => x.Name == "Men's Shirt");            // name eq 'Men''s Shirt'
+FilterQueryBuilder.CreateFilter<Product>(x => x.Status == Status.Published);       // status eq 'Published'
 ```
 
 Property names are camelCased, nested members use `/`. Single quotes in strings are doubled, numbers and dates are

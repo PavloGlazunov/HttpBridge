@@ -63,10 +63,10 @@ public class ResponseHelperTests
     public void BaseUrl_is_normalised_with_trailing_slash(string configured, string expected)
     {
         IConfiguration config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string> { ["Google:BaseUrl"] = configured })
+            .AddInMemoryCollection(new Dictionary<string, string> { ["Products:BaseUrl"] = configured })
             .Build();
 
-        Assert.Equal(expected, new ServiceCollection().BindOptions<GoogleConfigurationOptions>(config).BaseUrl);
+        Assert.Equal(expected, new ServiceCollection().BindOptions<ProductsConfigurationOptions>(config).BaseUrl);
     }
 
     [Theory]
@@ -78,11 +78,11 @@ public class ResponseHelperTests
         IConfiguration config = new ConfigurationBuilder()
             .AddInMemoryCollection(configured is null
                 ? new Dictionary<string, string>()
-                : new Dictionary<string, string> { ["Google:BaseUrl"] = configured })
+                : new Dictionary<string, string> { ["Products:BaseUrl"] = configured })
             .Build();
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            new ServiceCollection().BindOptions<GoogleConfigurationOptions>(config));
-        Assert.Contains("Google", ex.Message);
+            new ServiceCollection().BindOptions<ProductsConfigurationOptions>(config));
+        Assert.Contains("Products", ex.Message);
     }
 }
